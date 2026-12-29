@@ -9,12 +9,13 @@ import 'package:kazumi/request/config/api_endpoints.dart';
 import 'package:kazumi/services/logging/logger.dart';
 import 'package:kazumi/services/platform/app_exit.dart';
 import 'package:kazumi/services/platform/windows_package_identity.dart';
+import 'package:kazumi/services/update/update_directory_service.dart';
 import 'package:kazumi/services/update/update_download_source.dart';
 import 'package:kazumi/services/update/update_downloader.dart';
 import 'package:kazumi/services/update/windows_portable_update.dart';
 import 'package:kazumi/services/storage/storage.dart';
 import 'package:open_filex/open_filex.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as p;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:kazumi/utils/device.dart';
 import 'package:kazumi/utils/version.dart';
@@ -463,10 +464,10 @@ class AutoUpdater {
 
   Future<String> _downloadFile(String url, String version, String expectedHash,
       CancelToken cancelToken) async {
-    final tempDir = await getTemporaryDirectory();
+    final updateDir = await UpdateDirectoryService().getUpdateDirectory();
     return downloadUpdateFile(
       url: url,
-      filePath: '${tempDir.path}/${_getFileNameFromUrl(url, version)}',
+      filePath: p.join(updateDir, _getFileNameFromUrl(url, version)),
       expectedHash: expectedHash,
       cancelToken: cancelToken,
       onReceiveProgress: (received, total) {
@@ -532,11 +533,10 @@ class AutoUpdater {
       if (Platform.isWindows) {
         if (type == FileSystemEntityType.file) {
           final arg = '/select,${filePath.replaceAll('/', r'\')}';
-          await Process.start('explorer.exe', [arg], runInShell: true);
+          await Process.start('explorer.exe', [arg]);
         } else {
           await Process.start(
-              'explorer.exe', [targetDirOrFile.replaceAll('/', r'\')],
-              runInShell: true);
+              'explorer.exe', [targetDirOrFile.replaceAll('/', r'\')]);
         }
       } else if (Platform.isMacOS) {
         if (type == FileSystemEntityType.file) {

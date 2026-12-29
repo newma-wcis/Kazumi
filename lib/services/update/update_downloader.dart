@@ -4,8 +4,10 @@ import 'package:dio/dio.dart';
 import 'package:kazumi/request/clients/download_http_client.dart';
 import 'package:kazumi/request/core/network_exception.dart';
 import 'package:kazumi/services/logging/logger.dart';
+import 'package:kazumi/services/update/update_directory_service.dart';
 import 'package:kazumi/services/update/update_download_source.dart';
 import 'package:kazumi/utils/crypto.dart';
+import 'package:path/path.dart' as p;
 
 String getUpdateDownloadUrlFromAsset(
     Map<String, dynamic>? asset, UpdateDownloadSource source) {
@@ -52,12 +54,17 @@ String describeUpdateDownloadError(Object error, StackTrace stackTrace) {
 
 String getUpdateDownloadErrorMessage(Object error) {
   final causes = _errorChain(error).toList();
+  final directoryError =
+      causes.whereType<UpdateDirectoryException>().firstOrNull;
+  if (directoryError != null) {
+    return directoryError.message;
+  }
   final fileError = causes.whereType<FileSystemException>().firstOrNull;
   if (fileError != null) {
     final code = fileError.osError?.errorCode;
     final windows = Platform.isWindows;
     if (windows ? code == 5 : code == 1 || code == 13) {
-      return '无法写入更新文件，请检查临时目录权限';
+      return '无法写入更新文件，请检查更新保存位置权限';
     }
     if (windows ? code == 112 || code == 39 : code == 28) {
       return '磁盘空间不足';
@@ -125,9 +132,10 @@ Future<String> downloadUpdateFile({
   }
 
   checkCancelled();
+  await file.parent.create(recursive: true);
   final downloadDir = await file.parent.createTemp('kazumi-update-');
   try {
-    final partial = File('${downloadDir.path}/download.part');
+    final partial = File(p.join(downloadDir.path, 'download.part'));
     await DownloadHttpClient.instance.download(
       url,
       partial.path,

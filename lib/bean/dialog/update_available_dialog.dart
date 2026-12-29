@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:kazumi/bean/dialog/dialog.dart';
 import 'package:kazumi/bean/settings/settings_dropdown_tile.dart';
 import 'package:kazumi/bean/settings/settings_list.dart';
+import 'package:kazumi/bean/settings/update_directory_tile.dart';
 import 'package:kazumi/bean/widget/state_presentation.dart';
 import 'package:kazumi/bean/widget/tonal_card.dart';
 import 'package:kazumi/services/update/auto_updater.dart';
+import 'package:kazumi/services/update/update_directory_service.dart';
 import 'package:kazumi/services/update/update_download_source.dart';
 import 'package:kazumi/utils/date_time.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -33,6 +35,7 @@ class UpdateAvailableDialog extends StatefulWidget {
 
 class _UpdateAvailableDialogState extends State<UpdateAvailableDialog> {
   final _notesController = ScrollController();
+  final _directoryService = UpdateDirectoryService();
   var _source = UpdateDownloadSource.mirror;
   late var _type = widget.updateInfo.recommendedInstallationType;
   var _disableAutoUpdate = false;
@@ -243,6 +246,11 @@ class _UpdateAvailableDialogState extends State<UpdateAvailableDialog> {
             value: _type,
             options: {for (final type in types) type: type.label},
             onChanged: (type) => setState(() => _type = type),
+          ),
+        if (_directoryService.supportsCustomDirectory)
+          const UpdateDirectoryTile(
+            maxDescriptionLines: 2,
+            loadingIndicatorSize: 20,
           ),
       ],
     );

@@ -68,6 +68,18 @@ class SettingsKeys {
     true,
     group: SettingGroup.update,
   );
+  static const updateDownloadDirectory = SettingKey<String>(
+    'updateDownloadDirectory',
+    '',
+    group: SettingGroup.update,
+  );
+  // macOS only: security-scoped bookmark that keeps updateDownloadDirectory
+  // writable across app restarts under the sandbox.
+  static const updateDownloadDirectoryBookmark = SettingKey<String>(
+    'updateDownloadDirectoryBookmark',
+    '',
+    group: SettingGroup.update,
+  );
   static const alwaysOntop = SettingKey<bool>(
     _SettingBoxKey.alwaysOntop,
     false,
@@ -587,6 +599,8 @@ class SettingsKeys {
     searchEnhanceEnable,
     autoUpdate,
     checkPluginUpdateOnStartup,
+    updateDownloadDirectory,
+    updateDownloadDirectoryBookmark,
     alwaysOntop,
     defaultPlaySpeed,
     defaultShortcutForwardPlaySpeed,

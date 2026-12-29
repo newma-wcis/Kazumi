@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'package:kazumi/bean/settings/settings_list.dart';
+import 'package:kazumi/bean/settings/update_directory_tile.dart';
 import 'package:kazumi/services/storage/storage.dart';
+import 'package:kazumi/services/update/update_directory_service.dart';
 
 class UpdateSettingsPage extends StatefulWidget {
   const UpdateSettingsPage({super.key});
@@ -11,6 +13,7 @@ class UpdateSettingsPage extends StatefulWidget {
 }
 
 class _UpdateSettingsPageState extends State<UpdateSettingsPage> {
+  final _directoryService = UpdateDirectoryService();
   bool _autoUpdate = GStorage.getSetting(SettingsKeys.autoUpdate);
   bool _pluginUpdate =
       GStorage.getSetting(SettingsKeys.checkPluginUpdateOnStartup);
@@ -41,5 +44,13 @@ class _UpdateSettingsPageState extends State<UpdateSettingsPage> {
             ),
           ],
         ),
+        if (_directoryService.supportsCustomDirectory)
+          const SettingsSection(
+            title: Text('更新包'),
+            tiles: [
+              UpdateDirectoryTile(),
+            ],
+            bottomInfo: Text('应用内下载的更新安装包将保存到此目录'),
+          ),
       ]);
 }
